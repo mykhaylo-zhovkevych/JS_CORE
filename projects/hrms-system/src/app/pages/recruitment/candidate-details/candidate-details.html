@@ -1,0 +1,12 @@
+<a routerLink="/recruitment/candidates">← all candidates</a>
+<div class="candidate-details">
+  <div>
+    <h2>{{ candidate().firstName }} {{ candidate().lastName }}</h2>
+    <p>Email: {{ candidate().email }}</p>
+    <p>{{ candidate().position }} · status: {{ candidate().status }}</p>
+  </div>
+
+  <section class="actions">
+    <ng-container *ngComponentOutlet="actionsSection(); inputs: { candidateId: candidate().id }" />
+  </section>
+</div>

@@ -1,0 +1,8 @@
+<h2>Projects</h2>
+<div class="row">
+  @for (project of projects$ | async; track project.id) {
+    <a [routerLink]="['/work/projects', project.id]">
+      <app-project-card [projectId]="project.id" />
+    </a>
+  }
+</div>

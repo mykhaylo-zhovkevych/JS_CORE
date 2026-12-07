@@ -1,0 +1,36 @@
+<a routerLink="/employees/list">← back to the list</a>
+    <h2>Create Employee</h2>
+
+    <form #form="ngForm" (ngSubmit)="save()">
+      <label>First Name <input name="firstName" maxlength="10" required [(ngModel)]="employee.firstName" /></label>
+      <label>Last Name <input name="lastName" required [(ngModel)]="employee.lastName" /></label>
+      <label>Email <input name="email" type="email" required email [(ngModel)]="employee.email" /></label>
+
+      <label>Position
+        <select name="position" [(ngModel)]="employee.position">
+          @for (position of positions; track position) {
+            <option [value]="position">{{ position }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Level
+        <select name="level" [(ngModel)]="employee.level">
+          @for (level of levels; track level) {
+            <option [value]="level">{{ level }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Department <input name="departmentName" [(ngModel)]="employee.department.name" /></label>
+      <label>Department description <input name="departmentDescription" [(ngModel)]="employee.department.description" /></label>
+
+      <label><input name="isAvailable" type="checkbox" [(ngModel)]="employee.isAvailable" /> Available</label>
+      <label>Profile picture URL <input name="profilePicture" [(ngModel)]="employee.profilePicture" /></label>
+      <app-file-upload label="…or upload one" accept="image/jpeg,image/png" (selected)="employee.profilePicture = $event[0].name" />
+
+      <button type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Create' }}</button>
+      @if (error(); as message) {
+        <span class="warning">{{ message }}</span>
+      }
+    </form>

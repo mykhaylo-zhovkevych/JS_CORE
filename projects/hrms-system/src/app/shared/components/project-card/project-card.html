@@ -1,0 +1,8 @@
+@if (project$() | async; as project) {
+  <div class="card">
+    <img [src]="project.image" alt="" width="32" height="32" />
+    <div class="card-body">
+      <h3>{{ project.name }}</h3>
+    </div>
+  </div>
+}

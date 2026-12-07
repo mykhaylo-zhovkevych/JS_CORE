@@ -1,0 +1,55 @@
+<a [routerLink]="['/employees/details', employee().id]">← back to details</a>
+<h2>Edit Employee</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <fieldset formGroupName="general">
+    <legend>General details</legend>
+    @if (form.controls.general.disabled) {
+      <p class="hint">You are not allowed to edit general details.</p>
+    }
+
+    <label>First Name <input formControlName="firstName" /></label>
+    @if (showError('general.firstName', 'required')) { <span class="warning">first name is required</span> }
+    @if (showError('general.firstName', 'minlength')) { <span class="warning">at least 2 characters</span> }
+
+    <label>Last Name <input formControlName="lastName" /></label>
+    @if (showError('general.lastName', 'required')) { <span class="warning">last name is required</span> }
+    @if (showError('general.lastName', 'minlength')) { <span class="warning">at least 2 characters</span> }
+
+    <label>Position
+      <select formControlName="position">
+        @for (position of positions; track position) {
+          <option [value]="position">{{ position }}</option>
+        }
+      </select>
+    </label>
+
+    <label>Level
+      <select formControlName="level">
+        @for (level of levels; track level) {
+          <option [value]="level">{{ level }}</option>
+        }
+      </select>
+    </label>
+
+    <label><input type="checkbox" formControlName="isAvailable" /> Available</label>
+  </fieldset>
+
+  <fieldset formGroupName="private">
+    <legend>Private details</legend>
+    @if (form.controls.private.disabled) {
+      <p class="hint">You are not allowed to edit private details.</p>
+    }
+
+    <label>Email <input type="email" formControlName="email" /></label>
+    @if (showError('private.email', 'required')) { <span class="warning">email is required</span> }
+    @if (showError('private.email', 'email')) { <span class="warning">email is not valid</span> }
+
+    <label>Profile picture URL <input formControlName="profilePicture" /></label>
+  </fieldset>
+
+  <button type="submit" [disabled]="saving() || form.pristine">{{ saving() ? 'Saving…' : 'Save' }}</button>
+  @if (error(); as message) {
+    <span class="warning">{{ message }}</span>
+  }
+</form>

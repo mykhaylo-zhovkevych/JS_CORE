@@ -1,0 +1,21 @@
+<a routerLink="/work/projects">← all projects</a>
+<div class="project-details">
+  <h3>Project Details</h3>
+  @if (project$() | async; as project) {
+    <div>
+      <p>Project Name: {{ project.name }}</p>
+      <p>Project Description: {{ project.description }}</p>
+      <p>Logo: {{ project.image }}</p>
+      <div class="subprojects">
+        <span>Subprojects:</span>
+        @for (subProjectId of project.subProjectIds; track subProjectId) {
+          <a [routerLink]="['/work/projects', subProjectId]">
+            <app-project-card [projectId]="subProjectId" />
+          </a>
+        } @empty {
+          <p>none</p>
+        }
+      </div>
+    </div>
+  }
+</div>

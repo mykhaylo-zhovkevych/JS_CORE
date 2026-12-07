@@ -1,0 +1,24 @@
+<h2>Employee List</h2>
+<p>As of {{ today | date: constants.dateFormat }} · <a routerLink="/employees/create">+ Add employee</a></p>
+<table *loading="employeesLoading()">
+  <thead>
+    <tr>
+      <th>Full Name</th>
+      <th>Position</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (employee of employees$ | async; track employee.id) {
+      <tr>
+        <td><a [routerLink]="['/employees/details', employee.id]">{{ employee.firstName }} {{ employee.lastName }}</a></td>
+        <td appTruncate [limit]="10">{{ employee.position }}</td>
+        <td>
+          <button (click)="showConfirmationDialog()">Delete</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<ng-container *ngComponentOutlet="confirmDialog()" />

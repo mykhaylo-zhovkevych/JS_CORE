@@ -1,0 +1,62 @@
+<h1>Registration</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <fieldset formGroupName="account">
+    <legend>Account</legend>
+    <label> First Name <input formControlName="firstName" type="text" /></label>
+    @if (showError('account.firstName', 'required')) { <span class="warning">first name is required</span> }
+
+    <label> Last Name <input formControlName="lastName" type="text" /></label>
+    @if (showError('account.lastName', 'required')) { <span class="warning">last name is required</span>}
+
+    <label> Email <input formControlName="email" type="email" /></label>
+    @if (showError('account.email', 'required')) { <span class="warning">email is required</span> }
+    @if (showError('account.email', 'email')) { <span class="warning">email is not valid</span> }
+  </fieldset>
+
+  <fieldset formGroupName="passwords">
+    <legend>Password</legend>
+    <label> Password <input formControlName="password" type="password" autocomplete="new-password" /></label>
+    @if (showError('passwords.password', 'required')) { <span class="warning">password is required</span> }
+    @if (showError('passwords.password', 'minlength')) { <span class="warning">password must be at least 8 characters</span> }
+
+    <label> Confirm Password <input formControlName="confirmPassword" type="password" autocomplete="new-password" /></label>
+    @if (showError('passwords.confirmPassword', 'required')) { <span class="warning">confirm password is required</span> }
+    @if (showError('passwords', 'passwordsDontMatch')) { <span class="warning">passwords do not match</span> }
+  </fieldset>
+
+  <fieldset>
+    <legend>Permissions</legend>
+    <label>
+      Role
+    </label>
+    <select formControlName="role">
+      @for (role of roles; track role) {
+        <option [value]="role">{{ role }}</option>
+      }
+      <option value="Custom" disabled>Custom</option>
+    </select>
+
+  <div formGroupName="permissions">
+    @for (permission of permissionOptions; track permission.value) {
+      <label>
+        <input type="checkbox" [formControlName]="permission.value" />
+        {{ permission.label }}
+      </label>
+    }
+  </div>
+  @if (showError('permissions.ViewEmployees', 'required')) {
+    <span class="warning">At least one permission must be selected</span>
+  }
+
+  @if (form.controls.permissions.hasError('privateNeedsGeneral')) {
+      <span class="warning">"Edit private details" needs "Edit general details"</span>
+    }
+  </fieldset>
+
+  <button type="submit" [disabled]="saving()">{{saving() ? 'Saving...' : 'Save'}}</button>
+  @if (error(); as message) {
+    <span class="warning">{{ message }}</span>
+  }
+  <p>Already have an account? <a routerLink="/login">Login</a></p>
+</form>
