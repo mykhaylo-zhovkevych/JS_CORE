@@ -25,4 +25,9 @@ export const routes: Routes = [
     component: EditEmployee,
     canActivate: [hasPermission('EditEmployeeGeneralDetails'), hasPermission('EditEmployeePrivateDetails')]
   },
+  {
+    path: 'details/:id/time',
+    data: { mode: 'self' },
+    loadChildren: () => import('../time/time.routes').then((m) => m.routes),
+  },
 ];

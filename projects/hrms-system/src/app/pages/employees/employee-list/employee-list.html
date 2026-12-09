@@ -9,7 +9,7 @@
     </tr>
   </thead>
   <tbody>
-    @for (employee of employees$ | async; track employee.id) {
+    @for (employee of employees.value(); track employee.id) {
       <tr>
         <td><a [routerLink]="['/employees/details', employee.id]">{{ employee.firstName }} {{ employee.lastName }}</a></td>
         <td appTruncate [limit]="10">{{ employee.position }}</td>

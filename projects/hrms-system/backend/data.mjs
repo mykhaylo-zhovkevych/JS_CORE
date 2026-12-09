@@ -49,3 +49,10 @@ export const candidates = [
   { id: 5, firstName: 'Lise', lastName: 'Meitner', email: 'lise@mail.dev', position: 'Developer', status: 'Approved', offerAccepted: true },
   { id: 6, firstName: 'Emmy', lastName: 'Noether', email: 'emmy@mail.dev', position: 'Developer', status: 'Approved', offerAccepted: false },
 ];
+
+export const timeOffRequests = [
+  { id: 1, employeeId: 1, startDate: '2026-12-14', endDate: '2026-12-21', type: 'Vacation', status: 'Pending', comment: 'Need to take a break' },
+  { id: 2, employeeId: 2, startDate: '2026-12-10', endDate: '2026-12-12', type: 'Sick Leave', status: 'Approved' },
+  { id: 3, employeeId: 3, startDate: '2027-01-05', endDate: '2027-01-09', type: 'Unpaid Leave', status: 'Rejected', comment: 'Moving apartments' },
+  { id: 4, employeeId: 1, startDate: '2027-02-01', endDate: '2027-02-03', type: 'Vacation', status: 'Rejected' },
+];

@@ -3,6 +3,7 @@ import { Component, computed, inject, input, numberAttribute } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { ProjectCard } from '../../../shared/components/project-card/project-card';
 import { Projects } from '../../services/projects';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-project-details',
@@ -15,5 +16,9 @@ export class ProjectDetails {
 
   public readonly id = input.required({ transform: numberAttribute });
 
-  protected readonly project$ = computed(() => this.projectService.getProject(this.id()));
+  // protected readonly project$ = computed(() => this.projectService.getProject(this.id()));
+  protected readonly project = rxResource({
+    params: () => this.id(),
+    stream: ({ params: id }) => this.projectService.getProject(id),
+  })
 }

@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Candidates } from '../../services/candidates';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { createSearch } from '../../../shared/functions/search';
-import { distinctUntilChanged, startWith, switchMap } from 'rxjs';
+import { distinctUntilChanged, Observable, startWith, switchMap } from 'rxjs';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-candidate-list',
@@ -15,18 +16,12 @@ import { distinctUntilChanged, startWith, switchMap } from 'rxjs';
 export class CandidateList {
   private readonly candidates = inject(Candidates);
 
-  //protected readonly search$ = createSearch(inject(FormControl));
   protected readonly searchControl = new FormControl('', { nonNullable: true });
 
-  protected readonly candidates$ = createSearch(this.searchControl).pipe(
-    startWith(''),
-    distinctUntilChanged(),
-    switchMap((value) => {
-      if (value) {
-        return this.candidates.searchCandidates(value);
-      } else {
-        return this.candidates.getCandidates();
-      }
-    })
-  );
+  private readonly query = toSignal(createSearch(this.searchControl), { initialValue: '' });
+  protected readonly candidateList = rxResource({
+    params: () => this.query(),
+    stream: ({ params: query }) => query ? this.candidates.searchCandidates(query) : this.candidates.getCandidates(),
+    defaultValue: [],
+  });
 }

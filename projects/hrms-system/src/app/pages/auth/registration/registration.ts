@@ -1,12 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { Permission } from '../../services/permissions';
-
-type Role = "Viewer" | "HR" | "Admin";
+import { Role, RolePermissions, Roles } from '../../services/roles';
 
 const PERMISSION_LABELS: Record<Permission, string> = {
   ViewEmployees: "View Employees",
@@ -14,16 +13,10 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   EditEmployeeGeneralDetails: "Edit Employee General Details",
   EditEmployeePrivateDetails: "Edit Employee Private Details",
   DeleteEmployee: "Delete Employee",
+  ApproveTimeOff: "Approve Time Off",
 }
 
 const PERMISSIONS = Object.keys(PERMISSION_LABELS) as Permission[];
-
-const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-  Viewer: ["ViewEmployees"],
-  HR: ["ViewEmployees", "EditEmployeeGeneralDetails", "EditEmployeePrivateDetails"],
-  Admin: PERMISSIONS,
-};
-const ROLES = Object.keys(ROLE_PERMISSIONS) as Role[];
 
 const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get("password")?.value === group.get("confirmPassword")?.value ? null : { passwordsDontMatch: true };
@@ -46,7 +39,8 @@ export class Registration {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  protected readonly roles = ROLES;
+  private readonly rolePermissions = toSignal(inject(Roles).getRoles(), { initialValue: {} as RolePermissions });
+  protected readonly roles = computed(() => Object.keys(this.rolePermissions()));
   protected readonly permissionOptions = PERMISSIONS.map((key) => ({ value: key, label: PERMISSION_LABELS[key] }));
 
 
@@ -71,6 +65,7 @@ export class Registration {
         EditEmployeeGeneralDetails: [false],
         EditEmployeePrivateDetails: [false],
         DeleteEmployee: [false],
+        ApproveTimeOff: [false],
       } satisfies Record<Permission, unknown>,
       {
         validators: privateNeedsGeneral,
@@ -120,10 +115,11 @@ export class Registration {
   }
 
   private applyRole(role: Role | 'Custom'): void {
-    if (role === 'Custom') {
+    const allRoles = this.rolePermissions();
+    const granted = allRoles[role];
+    if (role === 'Custom' || !granted) {
       return;
     }
-    const granted = ROLE_PERMISSIONS[role];
     this.form.controls.permissions.setValue(
       Object.fromEntries(PERMISSIONS.map((p) => [p, granted.includes(p)])) as Record<Permission, boolean>,
     );
@@ -131,8 +127,9 @@ export class Registration {
 
   private matchingRole(): Role | 'Custom' {
     const selected = toList(this.form.controls.permissions.getRawValue());
-    const match = ROLES.find(
-      (role) => ROLE_PERMISSIONS[role].length === selected.length && ROLE_PERMISSIONS[role].every((p) => selected.includes(p))
+    const rolePermissions = this.rolePermissions();
+    const match = this.roles().find(
+      (role) => rolePermissions[role].length === selected.length && rolePermissions[role].every((p) => selected.includes(p))
     );
     return match ?? 'Custom';
   }

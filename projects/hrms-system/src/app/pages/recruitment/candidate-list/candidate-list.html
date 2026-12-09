@@ -1,7 +1,7 @@
 <h2>Candidates</h2>
 <input type="search" placeholder="Search candidates..." [formControl]="searchControl" />
 <ul>
-  @for (candidate of candidates$ | async; track candidate.id) {
+  @for (candidate of candidateList.value(); track candidate.id) {
     <li>
       <a [routerLink]="['/recruitment/candidates', candidate.id]">{{ candidate.firstName }} {{ candidate.lastName }}</a>
       ({{ candidate.status }})

@@ -6,6 +6,7 @@ import { Constants } from '../../../shared/constants';
 import { LoadingDirective } from '../../../shared/directives/loader-directive';
 import { TruncateDirective } from '../../../shared/directives/truncate-directive';
 import { Employees } from '../../services/employees';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-employee-list',
@@ -20,9 +21,15 @@ export class EmployeeList {
   protected readonly today = new Date();
 
   protected readonly employeesLoading = signal(true);
-  protected readonly employees$ = this.employeeService
-    .getEmployees()
-    .pipe(finalize(() => this.employeesLoading.set(false)));
+  // protected readonly employees$ = this.employeeService
+  //   .getEmployees()
+  //   .pipe(finalize(() => this.employeesLoading.set(false)));
+
+  protected readonly employees = rxResource({
+    stream: () => this.employeeService.getEmployees().pipe(),
+    defaultValue: [],
+  });
+
   protected readonly confirmDialog = signal<Type<unknown> | null>(null);
 
   protected async showConfirmationDialog(): Promise<void> {

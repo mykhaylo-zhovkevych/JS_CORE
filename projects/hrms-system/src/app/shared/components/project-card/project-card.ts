@@ -1,6 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { Projects } from '../../../pages/services/projects';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-project-card',
@@ -13,5 +14,8 @@ export class ProjectCard {
 
   public readonly projectId = input.required<number>();
 
-  protected readonly project$ = computed(() => this.projectService.getProject(this.projectId()));
+  protected readonly project = rxResource({
+    params: () => this.projectId(),
+    stream: ({params: id}) => this.projectService.getProject(id),
+  });
 }

@@ -1,7 +1,7 @@
 <a routerLink="/work/projects">← all projects</a>
 <div class="project-details">
   <h3>Project Details</h3>
-  @if (project$() | async; as project) {
+  @if (project.value(); as project) {
     <div>
       <p>Project Name: {{ project.name }}</p>
       <p>Project Description: {{ project.description }}</p>

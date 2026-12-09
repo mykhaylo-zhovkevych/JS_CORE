@@ -1,6 +1,6 @@
 import express from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { candidates, employees, projects } from './data.mjs';
+import { candidates, employees, projects, timeOffRequests } from './data.mjs';
 
 const PORT = process.env.PORT ?? 3100;
 const SECRET = process.env.TOKEN_SECRET ?? 'hrms-dev-secret';
@@ -11,9 +11,16 @@ const ALL_PERMISSIONS = [
   'EditEmployeeGeneralDetails',
   'EditEmployeePrivateDetails',
   'DeleteEmployee',
+  'ApproveTimeOff',
 ];
 
-const permissionsFor = (email) => (email.includes('admin') ? ALL_PERMISSIONS : ['ViewEmployees']);
+const ROLE_PERMISSIONS = {
+  Viewer: ['ViewEmployees'],
+  HR: ['ViewEmployees', 'EditEmployeeGeneralDetails', 'EditEmployeePrivateDetails', 'ApproveTimeOff'],
+  Admin: ALL_PERMISSIONS,
+};
+
+const permissionsFor = (email) => ROLE_PERMISSIONS[email.includes('admin') ? 'Admin' : 'Viewer'];
 
 const sign = (payload) => createHmac('sha256', SECRET).update(payload).digest('base64url');
 
@@ -81,6 +88,8 @@ app.post('/api/register', (req, res) => {
 
 app.post('/api/logout', (req, res) => res.json({}));
 
+app.get('/api/roles', (req, res) => res.json(ROLE_PERMISSIONS));
+
 app.use('/api', requireAuth);
 
 app.get('/api/employees', (req, res) => res.json(employees));
@@ -118,6 +127,8 @@ app.get('/api/candidates', (req, res) => {
   );
 });
 app.get('/api/candidates/:id', findById(candidates, 'Candidate'));
+
+app.get('/api/time-off', (req, res) => res.json(timeOffRequests));
 
 app.use((req, res) => res.status(404).json({ message: `No route for ${req.method} ${req.path}` }));
 
