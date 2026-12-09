@@ -9,7 +9,8 @@ export type Permission =
   | 'EditEmployeeGeneralDetails'
   | 'EditEmployeePrivateDetails'
   | 'DeleteEmployee'
-  | 'ApproveTimeOff';
+  | 'ApproveTimeOff'
+  | 'RequestTimeOff';
 
 @Injectable({providedIn: 'root'})
 export class Permissions {

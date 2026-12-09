@@ -1,21 +1,28 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { AbstractControl, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { TimeOffRequest } from '../../../shared/types/time-off-request.type';
+import { Permissions } from '../../services/permissions';
 import { TimeOffFeed } from './time-off-feed';
+
+const endAfterStart: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
+  const { startDate, endDate } = group.value as { startDate: string; endDate: string };
+  return startDate && endDate && endDate < startDate ? { endBeforeStart: true } : null;
+};
 
 @Component({
   selector: 'app-time-off-management',
-  imports: [FormsModule],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './time-off-management.html',
   styleUrl: './time-off-management.css',
 })
 export class TimeOffManagement {
   protected readonly feed = inject(TimeOffFeed);
+  private readonly permissions = inject(Permissions);
+  private readonly fb = inject(NonNullableFormBuilder);
 
-  mode = input<'hr' | 'self'>('self');
-  id = input<string>();
-
-  isHrView = computed(() => this.mode() === 'hr');
+  isHrView = computed(() => this.permissions.has('ApproveTimeOff'));
+  canRequest = computed(() => this.permissions.has('RequestTimeOff'));
 
   constructor() {
     effect(() => {
@@ -23,56 +30,54 @@ export class TimeOffManagement {
     })
   }
 
-  requests = signal<TimeOffRequest[]>([
+  protected readonly requestForm = this.fb.group(
     {
-      id: 1,
-      employeeId: 1,
-      startDate: '2026-12-14',
-      endDate: '2026-12-21',
-      type: 'Vacation',
-      status: 'Pending',
-      comment: 'Need to take a break',
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+      type: this.fb.control<TimeOffRequest['type']>('Vacation', Validators.required),
+      comment: [''],
     },
-    {
-      id: 2,
-      employeeId: 2,
-      startDate: '2026-12-10',
-      endDate: '2026-12-12',
-      type: 'Sick Leave',
-      status: 'Pending',
-    },
-    {
-      id: 3,
-      employeeId: 3,
-      startDate: '2027-01-05',
-      endDate: '2027-01-09',
-      type: 'Unpaid Leave',
-      status: 'Pending',
-      comment: 'Moving apartments',
-    },
-  ]);
+    { validators: endAfterStart },
+  );
+
+  protected readonly saving = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  submitRequest() {
+    if (this.requestForm.invalid) {
+      this.requestForm.markAllAsTouched();
+      return;
+    }
+    const { comment, ...dates } = this.requestForm.getRawValue();
+    this.saving.set(true);
+    this.error.set(null);
+    this.feed.add({ ...dates, ...(comment ? { comment } : {}) }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.requestForm.reset();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.error.set(err.error?.message ?? err.message);
+      },
+    });
+  }
 
   approveRequest(request: TimeOffRequest) {
-    this.requests.update((requests) =>
-      requests.map((item) => (item.id === request.id ? { ...item, status: 'Approved' } : item)),
-    );
+    this.feed.setStatus(request.id, 'Approved').subscribe();
   }
 
   rejectRequest(request: TimeOffRequest) {
-    this.requests.update((requests) =>
-      requests.map((item) => (item.id === request.id ? { ...item, status: 'Rejected' } : item)),
-    );
+    this.feed.setStatus(request.id, 'Rejected').subscribe();
   }
 
   deleteRequest(request: TimeOffRequest) {
-    this.requests.update((requests) => requests.filter((r) => r.id !== request.id));
+    this.feed.remove(request.id).subscribe();
   }
 
   selectedType = signal<TimeOffRequest['type'] | ''>(localStorage.getItem('selectedType') as TimeOffRequest['type'] | '');
 
-  visibleRequests = computed(() =>
-    this.isHrView() ? this.requests() : this.requests().filter((request) => request.employeeId === Number(this.id())),
-  );
+  visibleRequests = computed(() => this.feed.requests());
 
   filteredRequests = computed(() => {
     const type = this.selectedType();

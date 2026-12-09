@@ -1,0 +1,45 @@
+dialog {
+  z-index: 10;
+  max-width: 420px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-left: 4px solid #ccc;
+  margin-bottom: 8px;
+}
+
+li.unread {
+  background-color: #f4f7ff;
+}
+
+li[data-type='success'] {
+  border-left-color: green;
+}
+
+li[data-type='warning'] {
+  border-left-color: orange;
+}
+
+li[data-type='error'] {
+  border-left-color: crimson;
+}
+
+li[data-type='timeoff'] {
+  border-left-color: royalblue;
+}
+
+h4 {
+  margin: 0;
+}
+
+small {
+  color: #555;
+}

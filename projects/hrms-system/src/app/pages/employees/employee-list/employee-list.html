@@ -1,6 +1,6 @@
 <h2>Employee List</h2>
 <p>As of {{ today | date: constants.dateFormat }} · <a routerLink="/employees/create">+ Add employee</a></p>
-<table *loading="employeesLoading()">
+<table *loading="employees.isLoading()">
   <thead>
     <tr>
       <th>Full Name</th>

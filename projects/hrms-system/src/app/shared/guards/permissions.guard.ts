@@ -9,10 +9,18 @@ export function hasPermission(permission: Permission): CanActivateFn {
     const router = inject(Router);
 
     if (!permissions.has(permission)) {
-      // UrlTree instead of router.navigate(): navigate() returns a Promise that is not "false", so the guard's answer was unclear
       return router.createUrlTree(['/unauthorized']);
     }
 
     return true;
+  };
+}
+
+export function hasAnyPermission(...required: Permission[]): CanActivateFn {
+  return () => {
+    const permissions = inject(Permissions);
+    const router = inject(Router);
+
+    return required.some((permission) => permissions.has(permission)) || router.createUrlTree(['/unauthorized']);
   };
 }

@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+  background-color: color-mix(in srgb, lightsteelblue 40%, white);
+}
+
+header,
+nav {
+  background-color: color-mix(in srgb, royalblue 40%, white);
+}
+
+button {
+  background-color: color-mix(in srgb, gold 40%, white);
+}
+
+th {
+  background-color: color-mix(in srgb, slategray 40%, white);
+}

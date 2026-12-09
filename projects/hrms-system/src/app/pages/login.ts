@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
      @if (!credentials.email || !credentials.password) {
         <span class="warning">Please fill in all the required fields</span>
       }
-      <p>Fake backend: an email containing "admin" gets every permission; any other email can only view employees.</p>
+      <p>Fake backend: an email containing "admin" gets every permission; any other email can view employees and request time off.</p>
 
     </div>
   `

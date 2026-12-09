@@ -12,10 +12,11 @@ const ALL_PERMISSIONS = [
   'EditEmployeePrivateDetails',
   'DeleteEmployee',
   'ApproveTimeOff',
+  'RequestTimeOff',
 ];
 
 const ROLE_PERMISSIONS = {
-  Viewer: ['ViewEmployees'],
+  Viewer: ['ViewEmployees', 'RequestTimeOff'],
   HR: ['ViewEmployees', 'EditEmployeeGeneralDetails', 'EditEmployeePrivateDetails', 'ApproveTimeOff'],
   Admin: ALL_PERMISSIONS,
 };
@@ -128,7 +129,52 @@ app.get('/api/candidates', (req, res) => {
 });
 app.get('/api/candidates/:id', findById(candidates, 'Candidate'));
 
-app.get('/api/time-off', (req, res) => res.json(timeOffRequests));
+const TIME_OFF_TYPES = ['Vacation', 'Sick Leave', 'Maternity Leave', 'Paternity Leave', 'Unpaid Leave'];
+
+const employeeOf = (req) => employees.find((e) => e.email === req.user.email);
+
+app.get('/api/time-off', (req, res) => {
+  if (req.user.permissions.includes('ApproveTimeOff')) return res.json(timeOffRequests);
+  const employee = employeeOf(req);
+  res.json(employee ? timeOffRequests.filter((r) => r.employeeId === employee.id) : []);
+});
+app.post('/api/time-off', requirePermission('RequestTimeOff'), (req, res) => {
+  const { startDate, endDate, type, comment } = req.body ?? {};
+  const employee = employeeOf(req);
+  if (!employee) {
+    return res.status(400).json({ message: `No employee has the email ${req.user.email}` });
+  }
+  if (!startDate || !endDate || endDate < startDate || !TIME_OFF_TYPES.includes(type)) {
+    return res.status(400).json({ message: 'A valid type and a start date before the end date are required' });
+  }
+  const request = {
+    id: Math.max(0, ...timeOffRequests.map((r) => r.id)) + 1,
+    employeeId: employee.id,
+    startDate,
+    endDate,
+    type,
+    status: 'Pending',
+    ...(comment ? { comment } : {}),
+  };
+  timeOffRequests.push(request);
+  res.status(201).json(request);
+});
+app.patch('/api/time-off/:id', requirePermission('ApproveTimeOff'), (req, res) => {
+  const request = timeOffRequests.find((r) => r.id === Number(req.params.id));
+  if (!request) return res.status(404).json({ message: `Time off request ${req.params.id} not found` });
+  const { status } = req.body ?? {};
+  if (status !== 'Approved' && status !== 'Rejected') {
+    return res.status(400).json({ message: 'Status must be Approved or Rejected' });
+  }
+  request.status = status;
+  res.json(request);
+});
+app.delete('/api/time-off/:id', requirePermission('ApproveTimeOff'), (req, res) => {
+  const index = timeOffRequests.findIndex((r) => r.id === Number(req.params.id));
+  if (index === -1) return res.status(404).json({ message: `Time off request ${req.params.id} not found` });
+  timeOffRequests.splice(index, 1);
+  res.status(204).end();
+});
 
 app.use((req, res) => res.status(404).json({ message: `No route for ${req.method} ${req.path}` }));
 

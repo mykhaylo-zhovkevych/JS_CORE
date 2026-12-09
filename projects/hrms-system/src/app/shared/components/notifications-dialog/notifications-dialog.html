@@ -1,0 +1,20 @@
+<dialog [open]="open()">
+  <h3>Notifications</h3>
+  <ul>
+    @for (notification of notifications(); track notification.id) {
+      <li [class.unread]="!notification.approved" [attr.data-type]="notification.type">
+        <h4>{{ notification.title }}</h4>
+        <span>{{ notification.message }}</span>
+        <small>{{ notification.date | date: constants.dateFormat }}</small>
+        @if (!notification.approved) {
+          <button (click)="markAsApproved(notification)">Mark as Read</button>
+        }
+      </li>
+    } @empty {
+      <li>No notifications</li>
+    }
+  </ul>
+  <button (click)="addRandomNotification()">Simulate Notification</button>
+  <button (click)="markAllAsApproved()" [disabled]="unrequestedNotifications().length === 0">Mark All as Read</button>
+  <button (click)="open.set(false)">Close</button>
+</dialog>

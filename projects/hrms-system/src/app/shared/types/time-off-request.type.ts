@@ -7,3 +7,5 @@ export type TimeOffRequest = {
   status: 'Pending' | 'Approved' | 'Rejected';
   comment?: string;
 }
+
+export type NewTimeOffRequest = Pick<TimeOffRequest, 'startDate' | 'endDate' | 'type' | 'comment'>;

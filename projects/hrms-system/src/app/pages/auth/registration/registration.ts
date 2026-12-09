@@ -14,6 +14,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   EditEmployeePrivateDetails: "Edit Employee Private Details",
   DeleteEmployee: "Delete Employee",
   ApproveTimeOff: "Approve Time Off",
+  RequestTimeOff: "Request Time Off",
 }
 
 const PERMISSIONS = Object.keys(PERMISSION_LABELS) as Permission[];
@@ -66,6 +67,7 @@ export class Registration {
         EditEmployeePrivateDetails: [false],
         DeleteEmployee: [false],
         ApproveTimeOff: [false],
+        RequestTimeOff: [true],
       } satisfies Record<Permission, unknown>,
       {
         validators: privateNeedsGeneral,

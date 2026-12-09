@@ -1,6 +1,44 @@
-<h2>{{ isHrView() ? 'Time Off Management' : 'Time Off of Employee ' + id() }}</h2>
+<h2>{{ isHrView() ? 'Time Off Management' : 'My Time Off' }}</h2>
 <p>Resolved requests: {{ resolvedRequests().length }} / {{ visibleRequests().length }}</p>
 <p>Rejected on the server (updates every 10 s): {{ feed.rejectedCount() }}</p>
+@if (canRequest()) {
+  <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
+    <h3>Request Time Off</h3>
+    <label>
+      Start Date
+      <input type="date" formControlName="startDate" />
+    </label>
+    <label>
+      End Date
+      <input type="date" formControlName="endDate" />
+    </label>
+    <label>
+      Type
+      <select formControlName="type">
+        <option value="Vacation">Vacation</option>
+        <option value="Sick Leave">Sick Leave</option>
+        <option value="Maternity Leave">Maternity Leave</option>
+        <option value="Paternity Leave">Paternity Leave</option>
+        <option value="Unpaid Leave">Unpaid Leave</option>
+      </select>
+    </label>
+    <label>
+      Comment
+      <input type="text" formControlName="comment" />
+    </label>
+    <button type="submit" [disabled]="saving()">Send Request</button>
+    <br><br>
+    @if (requestForm.hasError('endBeforeStart')) {
+      <span class="warning">The end date must not be before the start date</span>
+    }
+    @if (requestForm.touched && (requestForm.controls.startDate.invalid || requestForm.controls.endDate.invalid)) {
+      <span class="warning">Please pick a start and an end date</span>
+    }
+    @if (error(); as message) {
+      <span class="warning">{{ message }}</span>
+    }
+  </form>
+}
 <label>
   Type
   <select [(ngModel)]="selectedType">

@@ -1,0 +1,7 @@
+<header>
+  <h2>HRMS</h2>
+  <button (click)="notificationsOpen.set(true)" title="View Notifications">
+    You have {{ unrequestedNotifications().length }} unrequested notifications
+  </button>
+</header>
+<app-notifications-dialog [(open)]="notificationsOpen" />
